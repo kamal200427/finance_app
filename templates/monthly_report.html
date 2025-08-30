@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Monthly Financial Report - {{ month_name }} {{ year }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .header { text-align: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid #3498db; }
+        h1 { color: #2c3e50; margin: 0; }
+        h2 { color: #7f8c8d; margin: 5px 0 0 0; }
+        .summary { background: #f8f9fa; padding: 20px; border-radius: 5px; margin: 20px 0; }
+        .summary-item { display: flex; justify-content: space-between; margin: 10px 0; }
+        .positive { color: #27ae60; font-weight: bold; }
+        .negative { color: #e74c3c; font-weight: bold; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #3498db; color: white; }
+        tr:hover { background-color: #f5f5f5; }
+        .footer { text-align: center; margin-top: 30px; color: #7f8c8d; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Monthly Financial Report</h1>
+            <h2>{{ month_name }} {{ year }}</h2>
+        </div>
+        
+        <div class="summary">
+            <h3>Financial Summary</h3>
+            <div class="summary-item">
+                <span>Total Income:</span>
+                <span style="color: #27ae60; font-weight: bold;">${{ total_income }}</span>
+            </div>
+            <div class="summary-item">
+                <span>Total Expenses:</span>
+                <span style="color: #e74c3c; font-weight: bold;">${{ total_expenses }}</span>
+            </div>
+            <div class="summary-item">
+                <span>Savings:</span>
+                <span class="{{ 'positive' if savings >= 0 else 'negative' }}">
+                    ${{ savings }}
+                </span>
+            </div>
+        </div>
+        
+        <h3>📊 Expenses by Category</h3>
+        <table>
+            <tr>
+                <th>Category</th>
+                <th>Amount</th>
+                <th>Percentage</th>
+            </tr>
+            {{ expenses_rows }}
+        </table>
+        
+        <div class="footer">
+            <p>Generated on {{ current_date }}</p>
+            <p>Personal Finance Management Application</p>
+        </div>
+    </div>
+</body>
+</html>

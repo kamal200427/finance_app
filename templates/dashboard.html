@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Dashboard - {{ year }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header h2 {
+            font-size: 1.5em;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        
+        .card h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .summary-card {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        
+        .summary-card h3 {
+            color: white;
+            border-bottom-color: rgba(255,255,255,0.3);
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+        }
+        
+        .summary-item .label {
+            font-weight: 500;
+        }
+        
+        .summary-item .value {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        
+        .positive {
+            color: #00d26a;
+        }
+        
+        .negative {
+            color: #ff4757;
+        }
+        
+        .chart-container {
+            height: 200px;
+            margin: 15px 0;
+            position: relative;
+        }
+        
+        .bar-chart {
+            display: flex;
+            height: 100%;
+            align-items: flex-end;
+            gap: 10px;
+            padding: 20px 0;
+        }
+        
+        .bar {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 5px 5px 0 0;
+            position: relative;
+            transition: height 0.3s ease;
+        }
+        
+        .bar-label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            color: #666;
+            white-space: nowrap;
+        }
+        
+        .bar-value {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .expenses-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .expense-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin: 8px 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .expense-category {
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .expense-amount {
+            font-weight: bold;
+            color: #e74c3c;
+        }
+        
+        .expense-percentage {
+            font-size: 0.9em;
+            color: #7f8c8d;
+        }
+        
+        .budget-alerts {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+        }
+        
+        .alert-item {
+            padding: 12px;
+            margin: 10px 0;
+            background: rgba(255,255,255,0.9);
+            border-radius: 8px;
+            border-left: 4px solid #ff4757;
+        }
+        
+        .alert-category {
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .alert-details {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            padding: 20px;
+            opacity: 0.8;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 Financial Dashboard</h1>
+            <h2>Comprehensive Overview - {{ year }}</h2>
+        </div>
+        
+        <div class="dashboard-grid">
+            <!-- Summary Card -->
+            <div class="card summary-card">
+                <h3>Financial Summary</h3>
+                <div class="summary-item">
+                    <span class="label">Total Income</span>
+                    <span class="value">${{ total_income }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Total Expenses</span>
+                    <span class="value">${{ total_expenses }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Net Savings</span>
+                    <span class="value {{ 'positive' if savings >= 0 else 'negative' }}">
+                        ${{ savings }}
+                    </span>
+                </div>
+                <div class="summary-item">
+                    <span class="label">Savings Rate</span>
+                    <span class="value {{ 'positive' if savings_rate >= 20 else 'negative' }}">
+                        {{ savings_rate }}%
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Monthly Trends Card -->
+            <div class="card">
+                <h3>Monthly Trends</h3>
+                <div class="chart-container">
+                    <div class="bar-chart">
+                        {% for month_data in monthly_data %}
+                        <div class="bar" style="height: {{ month_data.height }}%;">
+                            <span class="bar-value">${{ month_data.income }}</span>
+                            <span class="bar-label">{{ month_data.month }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Expense Categories Card -->
+            <div class="card">
+                <h3>Expense Breakdown</h3>
+                <div class="expenses-list">
+                    {% for category, amount, percentage in expenses_by_category %}
+                    <div class="expense-item">
+                        <span class="expense-category">{{ category }}</span>
+                        <div>
+                            <span class="expense-amount">${{ amount }}</span>
+                            <span class="expense-percentage">({{ percentage }}%)</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Budget Alerts Card -->
+            <div class="card budget-alerts">
+                <h3>Budget Alerts</h3>
+                {% if budget_alerts %}
+                    {% for alert in budget_alerts %}
+                    <div class="alert-item">
+                        <div class="alert-category">{{ alert.category }}</div>
+                        <div class="alert-details">
+                            Budget: ${{ alert.budget }} | Spent: ${{ alert.actual }} | Over: ${{ alert.overage }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="alert-item">
+                        <div class="alert-category">No Budget Alerts</div>
+                        <div class="alert-details">You're within your budget limits! 🎉</div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Generated on {{ current_date }} • Personal Finance Management Application</p>
+            <p>Track your finances, achieve your goals! 💪</p>
+        </div>
+    </div>
+</body>
+</html>
